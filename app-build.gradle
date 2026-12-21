@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.rechargezone.agent'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.rechargezone.agent"
+        minSdk 26            // sendUssdRequest এর জন্য Android 8.0+ লাগে
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'   // PIN এনক্রিপ্ট করে রাখতে
+}
