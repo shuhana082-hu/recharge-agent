@@ -1,0 +1,36 @@
+name: Build Agent APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ফাইলগুলো আলাদা আলাদা আপলোড করা থাকলে এখানে ঠিক ফোল্ডারে সাজিয়ে নেওয়া হয়
+      - name: Arrange files
+        run: |
+          set -e
+          if [ -f app-build.gradle ]; then
+            mkdir -p app/src/main/java/com/rechargezone/agent app/src/main/res/drawable app/src/main/res/mipmap-xxxhdpi
+            mv app-build.gradle app/build.gradle
+            mv AndroidManifest.xml app/src/main/
+            mv MainActivity.java AgentService.java Api.java Store.java Ussd.java app/src/main/java/com/rechargezone/agent/
+            mv ic_notify.xml app/src/main/res/drawable/
+            mv ic_launcher.png app/src/main/res/mipmap-xxxhdpi/
+          fi
+          find app -type f | sort
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Build debug APK
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RechargeAgent-apk
+          path: app/build/outputs/apk/debug/*.apk
